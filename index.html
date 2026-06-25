@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Market App 🔐</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI;
+}
+
+body{
+    background:linear-gradient(135deg,#001f54,#003f88,#0077ff);
+    color:white;
+}
+
+/* LOGIN */
+#loginPage{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.loginBox{
+    background:#0d5fd8;
+    padding:30px;
+    border-radius:20px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border-radius:12px;
+    border:2px solid #4db8ff;
+    background:#0a4da3;
+    color:white;
+    outline:none;
+}
+
+input::placeholder{
+    color:#bfe6ff;
+}
+
+button{
+    background:#4db8ff;
+    border:none;
+    padding:10px 12px;
+    margin-top:8px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* APP */
+#app{
+    display:none;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    background:#0a4da3;
+    padding:10px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:#0d5fd8;
+    padding:15px;
+    border-radius:20px;
+    transition:0.2s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+li{
+    background:#1c75ff;
+    margin:5px 0;
+    padding:8px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.delete{
+    background:red;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:5px;
+}
+
+.money{
+    font-size:28px;
+    text-align:center;
+}
+
+.small{
+    font-size:12px;
+    opacity:0.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+    <div class="loginBox">
+        <h2>🔐 School Login</h2>
+        <input type="password" id="pass" placeholder="Enter password">
+        <button onclick="login()">Enter</button>
+        <div id="error" style="color:#ff4d4d;"></div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<h1>🏫 School Market App PRO</h1>
+
+<div class="topbar">
+<div id="time"></div>
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+</div>
+
+<div class="grid">
+
+<!-- PEOPLE -->
+<div class="card">
+<h2>👥 People</h2>
+
+<input id="name" placeholder="Name">
+<input id="money" placeholder="Money">
+
+<button onclick="addPerson()">➕ Add</button>
+<button onclick="addMoney()">💰 Add Money</button>
+<button onclick="removeMoney()">➖ Remove</button>
+<button onclick="sortPeople()">🏆 Sort</button>
+<button onclick="clearAll()">🧹 Reset</button>
+
+<ul id="people"></ul>
+</div>
+
+<!-- WORKERS -->
+<div class="card">
+<h2>🧑‍🏭 Workers</h2>
+
+<input id="worker" placeholder="Worker name">
+<button onclick="addWorker()">➕ Add Worker</button>
+
+<ul id="workers"></ul>
+</div>
+
+<!-- TOTAL -->
+<div class="card">
+<h2>📊 Total Money</h2>
+<div class="money">AED <span id="total">0</span></div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let people = JSON.parse(localStorage.getItem("people")) || [];
+let workers = JSON.parse(localStorage.getItem("workers")) || [];
+
+function save(){
+localStorage.setItem("people",JSON.stringify(people));
+localStorage.setItem("workers",JSON.stringify(workers));
+}
+
+/* LOGIN */
+function login(){
+let p=document.getElementById("pass").value;
+
+if(p==="school123"){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("app").style.display="block";
+}
+else{
+document.getElementById("error").innerText="Wrong password!";
+}
+}
+
+/* PEOPLE */
+function addPerson(){
+let n=document.getElementById("name").value;
+let m=Number(document.getElementById("money").value||0);
+if(!n) return;
+
+people.push({name:n,money:m});
+save();
+render();
+}
+
+function addMoney(){
+let n=prompt("Name");
+let a=Number(prompt("Amount"));
+let p=people.find(x=>x.name.toLowerCase()==n.toLowerCase());
+
+if(p){
+p.money+=a;
+save();
+render();
+}
+}
+
+function removeMoney(){
+let n=prompt("Name");
+let a=Number(prompt("Amount"));
+let p=people.find(x=>x.name.toLowerCase()==n.toLowerCase());
+
+if(p){
+p.money-=a;
+save();
+render();
+}
+}
+
+function sortPeople(){
+people.sort((a,b)=>b.money-a.money);
+render();
+}
+
+function clearAll(){
+if(confirm("Reset everything?")){
+people=[];
+workers=[];
+save();
+render();
+}
+}
+
+/* WORKERS */
+function addWorker(){
+let w=document.getElementById("worker").value;
+if(!w) return;
+
+workers.push(w);
+save();
+render();
+}
+
+/* RENDER */
+function render(){
+
+let list=document.getElementById("people");
+list.innerHTML="";
+
+people.forEach((p,i)=>{
+let li=document.createElement("li");
+li.innerHTML=`${p.name} - AED ${p.money}
+<button class='delete' onclick='delP(${i})'>X</button>`;
+list.appendChild(li);
+});
+
+let w=document.getElementById("workers");
+w.innerHTML="";
+
+workers.forEach((x,i)=>{
+let li=document.createElement("li");
+li.innerHTML=`${x}
+<button class='delete' onclick='delW(${i})'>X</button>`;
+w.appendChild(li);
+});
+
+let total=people.reduce((a,b)=>a+b.money,0);
+document.getElementById("total").innerText=total;
+
+}
+
+/* DELETE */
+function delP(i){people.splice(i,1);save();render();}
+function delW(i){workers.splice(i,1);save();render();}
+
+/* TIME */
+setInterval(()=>{
+document.getElementById("time").innerText=new Date().toLocaleString();
+},1000);
+
+render();
+
+</script>
+
+</body>
+</html>
